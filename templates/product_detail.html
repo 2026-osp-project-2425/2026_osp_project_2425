@@ -77,24 +77,7 @@
             </div>
 
             {% if user %}
-            <form class="qna-write-form" id="qna-write" method="post" action="{{ url_for('product_qna', id=product.id) }}" hidden>
-                <b class="qna-write-title">진행자에게 문의하기</b>
-                <fieldset class="qna-types">
-                    <legend>문의 유형</legend>
-                    {% for category in qna_categories %}
-                    <label class="qna-type"><input type="radio" name="category" value="{{ category }}" {{ 'checked' if loop.first }} required><span>{{ category }}</span></label>
-                    {% endfor %}
-                </fieldset>
-                <div class="qna-field">
-                    <label for="qna-question">문의 내용</label>
-                    <textarea id="qna-question" name="question" placeholder="예: S 사이즈 어깨너비" maxlength="{{ qna_max }}" rows="4" data-count-target="qna-count" required></textarea>
-                    <span class="qna-counter"><span id="qna-count">0</span> / {{ qna_max }}자</span>
-                </div>
-                <div class="qna-write-actions">
-                    <span class="muted small">문의는 공개됩니다. 개인정보를 입력하지 마십시오.</span>
-                    <button class="qna-submit" type="submit">문의 등록</button>
-                </div>
-            </form>
+            {{ qna_form(product, qna_categories, qna_max, is_hidden=true) }}
             {% endif %}
 
             <div class="qna-list" data-qna-list data-page-size="5">

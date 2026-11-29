@@ -169,6 +169,30 @@ progress::-moz-progress-bar { background:var(--green); border-radius:var(--radiu
 .form-submit>p { margin-right:auto; }
 .centered-form { width:100%; margin-inline:auto; }
 
+/* 공통 문의 작성 폼 */
+.qna-open-btn,.qna-submit { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:0 18px; border:1px solid transparent; border-radius:12px; background:var(--green); color:#fff; font:inherit; font-size:14px; font-weight:700; cursor:pointer; }
+.qna-open-btn:hover,.qna-submit:hover { background:var(--green-dark,var(--green)); color:#fff; }
+.qna-open-btn[aria-expanded="true"] { background:#fff; color:var(--ink); border-color:var(--field-line); }
+.qna-write-form { display:flex; flex-direction:column; gap:14px; margin-bottom:16px; padding:20px; border:1.5px solid var(--green); border-radius:16px; background:#fbfdfc; }
+.qna-write-form[hidden] { display:none; }
+.qna-write-title { font-size:17px; }
+.qna-types { display:flex; flex-wrap:wrap; gap:6px; margin:0; padding:0; border:0; min-width:0; }
+.qna-types legend { width:100%; margin-bottom:8px; padding:0; font-size:14px; font-weight:700; }
+.qna-type { position:relative; }
+.qna-type input { position:absolute; opacity:0; width:1px; height:1px; }
+.qna-type span { display:inline-flex; align-items:center; min-height:36px; padding:0 14px; border:1px solid var(--field-line); border-radius:999px; background:#fff; font-size:13px; font-weight:700; cursor:pointer; }
+.qna-type input:checked + span { background:var(--ink); border-color:var(--ink); color:#fff; }
+.qna-type input:focus-visible + span { outline:2px solid var(--green); outline-offset:2px; }
+.qna-field { display:flex; flex-direction:column; gap:8px; }
+.qna-field label { font-size:14px; font-weight:700; color:var(--ink); }
+.qna-write-form textarea { width:100%; box-sizing:border-box; min-height:110px; padding:12px 14px; font:inherit; font-size:15px; border:1px solid var(--field-line); border-radius:12px; background:#fff; color:var(--ink); resize:vertical; }
+.qna-write-form textarea:focus { outline:2px solid var(--green); outline-offset:1px; }
+.qna-counter { align-self:flex-end; font-size:12px; color:var(--muted); }
+.qna-write-actions { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+.qna-write-actions > span { flex:1 1 200px; line-height:1.6; }
+.qna-write-btns { display:flex; align-items:center; gap:8px; margin-left:auto; }
+.qna-submit { min-height:44px; padding:0 24px; font-size:14px; }
+
 .panel { display:flex; flex-direction:column; gap:16px; min-width:0; padding:26px 28px; background:#fff; border-radius:var(--radius-card); }
 .panel-title { font-size:20px; font-weight:var(--fw-title); }
 .panel-title span { color:var(--green); }
@@ -254,3 +278,8 @@ dialog p { margin:16px 0 24px; }
     .form-submit .btn { flex:1; }
 }
 @media(max-width:480px) { .field-grid { grid-template-columns:minmax(0,1fr); } .button-row .btn { flex-basis:100%; } .photo-slot { width:130px; } }
+@media(max-width:480px) {
+    .qna-write-form { padding:14px; }
+    .qna-type span { min-height:32px; padding:0 10px; font-size:12px; }
+    .qna-submit { margin-left:auto; }
+}

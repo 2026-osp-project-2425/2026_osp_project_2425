@@ -141,6 +141,33 @@
 </div>
 {%- endmacro %}
 
+{% macro qna_form(product, categories=none, max_len=300, is_hidden=false, show_all_link=false) -%}
+{% set cats = categories or ['상품', '수령/배송', '기타'] %}
+<form class="qna-write-form" id="qna-write" method="post" action="{{ url_for('product_qna', id=product.id) }}" {% if is_hidden %}hidden{% endif %}>
+    <b class="qna-write-title">진행자에게 문의하기</b>
+    <fieldset class="qna-types">
+        <legend>문의 유형</legend>
+        {% for category in cats %}
+        <label class="qna-type"><input type="radio" name="category" value="{{ category }}" {{ 'checked' if loop.first }} required><span>{{ category }}</span></label>
+        {% endfor %}
+    </fieldset>
+    <div class="qna-field">
+        <label for="qna-question">문의 내용</label>
+        <textarea id="qna-question" name="question" placeholder="예: S 사이즈 어깨너비" maxlength="{{ max_len }}" rows="4" data-count-target="qna-count" required></textarea>
+        <span class="qna-counter"><span id="qna-count">0</span> / {{ max_len }}자</span>
+    </div>
+    <div class="qna-write-actions">
+        <span class="muted small">문의는 공개됩니다. 개인정보를 입력하지 마십시오.</span>
+        <div class="qna-write-btns">
+            {% if show_all_link %}
+            <a class="line-btn" href="{{ url_for('product_detail', id=product.id, tab='qna') }}">전체 문의 보기</a>
+            {% endif %}
+            <button class="qna-submit" type="submit">문의 등록</button>
+        </div>
+    </div>
+</form>
+{%- endmacro %}
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>

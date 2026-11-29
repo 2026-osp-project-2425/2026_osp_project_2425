@@ -1,1 +1,27 @@
-.empty-state h2 { font-size:22px; }
+.error-modal {
+    width: min(500px, 100%);
+    margin: 48px auto;
+    padding: 28px;
+    background: #fff;
+    border-radius: var(--radius-card);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+    color: var(--ink);
+}
+.error-modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+.error-modal-head h2 {
+    font-size: 20px;
+    font-weight: var(--fw-bold);
+}
+.error-modal p {
+    margin: 16px 0 24px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--body);
+    white-space: pre-line;
+    word-break: keep-all;
+}

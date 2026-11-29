@@ -130,6 +130,116 @@
         });
     });
 
+    // 모달 함수
+    function uiDialog(message, { confirm = false } = {}) {
+        return new Promise((resolve) => {
+            const dialog = document.createElement('dialog');
+            dialog.innerHTML = `
+                <p></p>
+                <div class="button-row">
+                    ${confirm ? '<button type="button" class="btn btn-white" value="cancel">취소</button>' : ''}
+                    <button type="button" class="btn" value="ok">확인</button>
+                </div>
+            `;
+            dialog.querySelector('p').textContent = message;
+            dialog.querySelectorAll('button').forEach((btn) => {
+                btn.addEventListener('click', () => dialog.close(btn.value));
+            });
+            dialog.addEventListener('close', () => {
+                resolve(dialog.returnValue === 'ok');
+                dialog.remove();
+            });
+            document.body.append(dialog);
+            dialog.showModal();
+        });
+    }
+
+    document.querySelectorAll('[data-upload]').forEach((dropZone) => {
+        const fileInput = dropZone.querySelector('input[type=file]');
+        const uploadRow = dropZone.querySelector('.upload-row');
+        const uploadAdd = dropZone.querySelector('.upload-add');
+        const fileName = dropZone.querySelector('[data-file-name]');
+        const defaultPreview = dropZone.querySelector('.default-preview');
+        const existingPreview = dropZone.querySelector('.existing-preview');
+        const isEdit = dropZone.dataset.edit === '1';
+
+        let selectedFile = null;
+        let objectUrl = null;
+
+        function clearObjectUrl() {
+            if (objectUrl) {
+                URL.revokeObjectURL(objectUrl);
+                objectUrl = null;
+            }
+        }
+
+        function renderPreview() {
+            uploadRow.querySelectorAll('.dynamic-preview').forEach((el) => el.remove());
+            clearObjectUrl();
+
+            const dt = new DataTransfer();
+            if (selectedFile) dt.items.add(selectedFile);
+            fileInput.files = dt.files;
+
+            if (!selectedFile) {
+                fileName.textContent = isEdit ? '새 파일을 선택하지 않으면 기존 사진을 유지합니다.' : '선택한 파일이 없습니다.';
+                if (existingPreview) existingPreview.hidden = false;
+                if (defaultPreview) defaultPreview.hidden = Boolean(existingPreview);
+                uploadAdd.hidden = false;
+                return;
+            }
+
+            uploadAdd.classList.remove('field-invalid');
+            fileName.textContent = selectedFile.name;
+            if (existingPreview) existingPreview.hidden = true;
+            if (defaultPreview) defaultPreview.hidden = true;
+            uploadAdd.hidden = true;
+
+            const div = document.createElement('div');
+            div.className = 'upload-preview dynamic-preview';
+
+            const img = document.createElement('img');
+            objectUrl = URL.createObjectURL(selectedFile);
+            img.src = objectUrl;
+            img.alt = '선택한 사진 미리보기';
+            div.appendChild(img);
+
+            const removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.className = 'remove-btn';
+            removeBtn.textContent = '✕';
+            removeBtn.setAttribute('aria-label', '선택한 사진 삭제');
+            removeBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                selectedFile = null;
+                fileInput.value = '';
+                renderPreview();
+            });
+            div.appendChild(removeBtn);
+
+            uploadRow.insertBefore(div, uploadAdd);
+        }
+
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files && fileInput.files.length > 0) {
+                selectedFile = fileInput.files[0];
+                renderPreview();
+            }
+        });
+
+        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('drag-over');
+            if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                selectedFile = e.dataTransfer.files[0];
+                renderPreview();
+            }
+        });
+    });
+
     async function draftRequest(kind, method = 'GET', data) {
         const version = method === 'DELETE' ? `?version=${encodeURIComponent(data)}` : '';
         const response = await fetch(`/api/drafts/${kind}${version}`, {
@@ -159,8 +269,21 @@
             version.value = draft.updated_at;
         }
 
-        draftRequest(kind).then((draft) => {
+        draftRequest(kind).then(async (draft) => {
             if (!draft || edited || (kind === 'review' && draft.data.product_id !== productId)) return;
+            if (!(await uiDialog('임시저장된 글이 있습니다. 이어서 작성하시겠습니까?', { confirm: true }))) {
+                try {
+                    await draftRequest(kind, 'DELETE', draft.updated_at);
+                } catch {
+                }
+                form.reset();
+                saved = null;
+                version.value = '';
+                edited = false;
+                form.dispatchEvent(new Event('draft-restored'));
+                status.textContent = '';
+                return;
+            }
             fields.forEach((field) => {
                 if (field.name === 'product_id' || !Object.hasOwn(draft.data, field.name)) return;
                 const value = draft.data[field.name];
@@ -178,7 +301,7 @@
             try {
                 const latest = await draftRequest(kind);
                 if (latest && latest.updated_at !== saved?.updated_at
-                    && !window.confirm('이전에 임시 저장한 글을 덮어쓰시겠습니까?')) return;
+                    && !(await uiDialog('이전에 임시 저장한 글을 덮어쓰시겠습니까?', { confirm: true }))) return;
                 const values = {};
                 fields.forEach((field) => {
                     if (field.type === 'checkbox') values[field.name] = field.checked;
@@ -416,7 +539,7 @@
         if (startDateInput) {
             startDateInput.addEventListener('change', () => {
                 if (startDateInput.value && invalidStart(startDateInput.value)) {
-                    alert('시작일은 오늘 이전 날짜를 선택할 수 없습니다.');
+                    uiDialog('시작일은 오늘 이전 날짜를 선택할 수 없습니다.');
                     startDateInput.value = todayStr;
                 }
 
@@ -486,56 +609,74 @@
         if (pickupAmpm) pickupAmpm.addEventListener('change', updatePickupDatetime);
         if (pickupTime) pickupTime.addEventListener('change', updatePickupDatetime);
 
-        productForm.addEventListener('submit', (event) => {
-            const invalidFields = [];
-            const requiredFields = productForm.querySelectorAll('[required]');
+        // 입력 수정 시 빨간 테두리 해제
+        productForm.addEventListener('input', (event) => {
+            event.target.classList.remove('field-invalid');
+            if (event.target === priceDisplay) priceDisplay.classList.remove('field-invalid');
+        });
+        productForm.addEventListener('change', (event) => {
+            event.target.classList.remove('field-invalid');
+        });
 
-            requiredFields.forEach((field) => {
-                const targetEl = field.id === 'price' ? priceDisplay : field;
-                if (!field.value.trim()) {
-                    targetEl.classList.add('field-invalid');
-                    invalidFields.push(targetEl);
+        // 제출 시 필수 입력 및 형식 검증 후 모달 안내 + 포커스 이동
+        productForm.addEventListener('submit', async (event) => {
+            const invalidItems = [];
+            const addInvalid = (targetEl, focusEl, label) => {
+                targetEl.classList.add('field-invalid');
+                if (!invalidItems.some((item) => item.targetEl === targetEl)) {
+                    invalidItems.push({ targetEl, focusEl: focusEl || targetEl, label });
+                }
+            };
+
+            productForm.querySelectorAll('[required]').forEach((field) => {
+                if (field.id === 'price') {
+                    if (!field.value.trim()) addInvalid(priceDisplay, priceDisplay, '1개당 예상 가격');
+                    else priceDisplay.classList.remove('field-invalid');
+                    return;
+                }
+                if (field.id === 'file_input') {
+                    const uploadBox = field.closest('.upload-add') || field;
+                    if (!field.files || !field.files.length) addInvalid(uploadBox, field, '상품 사진');
+                    else uploadBox.classList.remove('field-invalid');
+                    return;
+                }
+
+                const labelText = field.closest('.field')?.querySelector('.field-label')?.childNodes[0]?.textContent?.trim() || '필수 항목';
+                if (!field.value.trim() || !field.validity.valid) {
+                    addInvalid(field, field, labelText);
                 } else {
-                    targetEl.classList.remove('field-invalid');
+                    field.classList.remove('field-invalid');
                 }
             });
 
-            // 시작일이 오늘 이전인 경우 예외 처리
             if (startDateInput && startDateInput.value && invalidStart(startDateInput.value)) {
-                startDateInput.classList.add('field-invalid');
-                if (!invalidFields.includes(startDateInput)) {
-                    invalidFields.push(startDateInput);
-                }
+                addInvalid(startDateInput, startDateInput, '시작일');
             }
 
-            // 마감일이 시작일(또는 오늘)보다 빠른 경우 예외 처리
             if (endDateInput && endDateInput.value) {
                 const minEndDate = (startDateInput && startDateInput.value) ? startDateInput.value : todayStr;
                 if (endDateInput.value < minEndDate) {
-                    endDateInput.classList.add('field-invalid');
-                    if (!invalidFields.includes(endDateInput)) {
-                        invalidFields.push(endDateInput);
-                    }
+                    addInvalid(endDateInput, endDateInput, '마감일');
                 }
             }
 
-            // 픽업일이 오늘 이전인 경우 예외 처리
             if (pickupDateInput && pickupDateInput.value && pickupDateInput.value < pickupDateInput.min) {
-                pickupDateInput.classList.add('field-invalid');
-                if (!invalidFields.includes(pickupDateInput)) {
-                    invalidFields.push(pickupDateInput);
-                }
+                addInvalid(pickupDateInput, pickupDateInput, '수령 일시');
             }
 
-            if (invalidFields.length > 0) {
+            if (invalidItems.length > 0) {
                 event.preventDefault();
                 event.stopPropagation();
 
-                invalidFields.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
-                const topErrorEl = invalidFields[0];
+                invalidItems.sort((a, b) =>
+                    (a.targetEl.getBoundingClientRect().top + window.scrollY) -
+                    (b.targetEl.getBoundingClientRect().top + window.scrollY)
+                );
+                const first = invalidItems[0];
 
-                topErrorEl.focus();
-                topErrorEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                await uiDialog(`필수 입력 항목을 확인해 주세요.\n(${first.label})`);
+                first.targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                first.focusEl.focus({ preventScroll: true });
             }
         });
     }
@@ -619,7 +760,7 @@
         const cancelButton = document.createElement('button');
         cancelButton.type = 'button';
         cancelButton.className = 'line-btn';
-        cancelButton.textContent = '수정 취소';
+        cancelButton.textContent = '취소';
         cancelButton.hidden = true;
         submitButton.after(cancelButton);
 
@@ -627,7 +768,7 @@
             noticeForm.reset();
             editIdInput.value = '';
             editIdInput.disabled = true;
-            submitButton.textContent = '공지 등록';
+            submitButton.textContent = '등록';
             cancelButton.hidden = true;
         }
 

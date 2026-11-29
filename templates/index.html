@@ -168,6 +168,26 @@
 </form>
 {%- endmacro %}
 
+{% macro photo_upload(input_id, current_image="", is_edit=false, label="사진") -%}
+<div class="upload-control" data-upload data-edit="{{ '1' if is_edit else '' }}">
+    <div class="upload-row">
+        {% if current_image %}
+        <div class="upload-preview existing-preview">
+            <img src="{{ image_url(current_image) }}" alt="현재 등록된 {{ label }}">
+        </div>
+        {% endif %}
+        <div class="upload-preview default-preview" {% if current_image %}hidden{% endif %}>
+            <span>{{ label }}</span>
+        </div>
+        <label class="upload-add" for="{{ input_id }}">
+            {{ '+ 사진 바꾸기' if current_image else '+ 사진 추가' }}
+            <input id="{{ input_id }}" name="file_input" type="file" accept="image/png,image/jpeg,image/gif,image/webp" {{ '' if is_edit else 'required' }}>
+        </label>
+    </div>
+    <p class="file-caption" data-file-name>{{ '새 파일을 선택하지 않으면 기존 사진이 유지됩니다.' if is_edit else '선택한 파일이 없습니다.' }}</p>
+</div>
+{%- endmacro %}
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>

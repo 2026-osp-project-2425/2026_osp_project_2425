@@ -155,64 +155,22 @@
                 <span class="section-num">3</span>
                 <h2>사진</h2>
             </div>
-
-            {% if editing and review.image %}
-            <div class="review-photo">
-                <img src="{{ image_url(review.image) }}"
-                     alt="현재 리뷰 사진"
-                     style="max-width: 240px; max-height: 240px; object-fit: contain; border-radius: 8px;">
-            </div>
-            <p class="muted small">
-                새 사진을 선택하지 않으면 기존 사진이 유지됩니다.
-            </p>
-            {% endif %}
-
-            <div class="upload-control" data-upload>
-                <div class="upload-row">
-                    <div class="upload-preview only-selected">
-                        <img data-preview
-                             alt="선택한 리뷰 사진"
-                             hidden>
-                    </div>
-                    <label class="upload-add" for="review_file">
-                        {{ '+ 사진 변경하기' if editing else '+ 사진 추가' }}
-                        <input type="file"
-                               id="review_file"
-                               name="file_input"
-                               accept="image/png,image/jpeg,image/gif,image/webp"
-                               {% if not editing %}required{% endif %}>
-                    </label>
-                </div>
-                <p class="file-caption" data-file-name>
-                    선택한 파일이 없습니다.
-                </p>
-            </div>
+            {{ photo_upload('review_file', review.image if editing else '', editing, '리뷰 사진') }}
         </section>
 
         <div class="form-submit">
             {% if editing %}
-            <a class="btn btn-white"
-               href="{{ url_for('review_detail', id=review.id) }}">
-                취소
-            </a>
-            <button class="btn" type="submit">
-                리뷰 수정하기
-            </button>
+            <div class="form-submit-actions">
+                <a class="btn btn-white" href="{{ url_for('review_detail', id=review.id) }}">취소</a>
+                <button class="btn" type="submit">리뷰 수정하기</button>
+            </div>
             {% else %}
-            <p class="muted small"
-               data-draft-status
-               aria-live="polite"></p>
-            <button class="btn btn-white"
-                    type="button"
-                    data-save-draft>
-                임시 저장하기
-            </button>
-            <button class="btn" type="submit">
-                리뷰 등록하기
-            </button>
+            <p class="muted small" data-draft-status aria-live="polite"></p>
+            <div class="form-submit-actions">
+                <button class="btn btn-white" type="button" data-save-draft>임시 저장하기</button>
+                <button class="btn" type="submit">리뷰 등록하기</button>
+            </div>
             {% endif %}
         </div>
-    </form>
     {% endif %}
-</div>
 {% endblock %}

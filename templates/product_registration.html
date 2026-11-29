@@ -89,18 +89,12 @@
 
     <section class="form-card photo-section">
         <div class="section-head"><span class="section-num" aria-hidden="true"></span><h2>사진 · 상세 설명</h2></div>
-        <div class="upload-control" data-upload>
-            <div class="upload-row">
-                {% if p.image %}<div class="upload-preview"><img src="{{ image_url(p.image) }}" alt="지금 등록된 상품 사진"></div>{% endif %}
-                <div class="upload-preview {{ 'only-selected' if p.image }}"><img data-preview alt="선택한 상품 사진" hidden><span>사진</span></div>
-                <label class="upload-add" for="file_input">{{ '+ 사진 바꾸기' if p.image else '+ 사진 추가' }}<input id="file_input" name="file_input" type="file" accept="image/png,image/jpeg,image/gif,image/webp" multiple {{ '' if product else 'required' }}></label>
-            </div>
-            <p class="file-caption" data-file-name>{{ '새 파일을 선택하지 않으면 기존 사진을 유지합니다.' if product else '선택한 파일이 없습니다.' }}</p>
-        </div>
+        {{ photo_upload('file_input', p.image, product is not none, '상품 사진') }}
         <label class="field">
             <span class="field-label">상품 상세 설명 <span class="optional-tag">선택</span></span>
             <textarea id="description" name="description" placeholder="상품의 특징과 안내사항">{{ p.description }}</textarea>
         </label>
+        </section>
     </section>
 
     {% set size_on = p.size_enabled or p.sizes %}
@@ -145,9 +139,9 @@
     </section>
 
     {% if product %}
-    <div class="form-submit"><a class="btn btn-white" href="{{ url_for('manage', product_id=p.id) }}">취소</a><button class="btn" type="submit">수정 내용 저장하기</button></div>
+    <div class="form-submit"><div class="form-submit-actions"><a class="btn btn-white" href="{{ url_for('manage', product_id=p.id) }}">취소</a><button class="btn" type="submit">수정 내용 저장하기</button></div></div>
     {% else %}
-    <div class="form-submit"><p class="muted small" data-draft-status aria-live="polite"></p><button class="btn btn-white" type="button" data-save-draft>임시 저장하기</button><button class="btn" type="submit">상품 등록하기</button></div>
+    <div class="form-submit"><p class="muted small" data-draft-status aria-live="polite"></p><div class="form-submit-actions"><button class="btn btn-white" type="button" data-save-draft>임시 저장하기</button><button class="btn" type="submit">상품 등록하기</button></div></div>
     {% endif %}
 </form>
 {% endblock %}

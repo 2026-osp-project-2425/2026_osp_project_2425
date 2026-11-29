@@ -1,3 +1,4 @@
+.empty-state h2 { margin: 20px; }
 .cart-entry { display:flex; align-items:center; gap:24px; padding:18px 0; border-bottom:1px solid var(--line); }
 .cart-entry .photo-slot { width:100px; }
 .cart-entry>div:not(.photo-slot) { flex:1; min-width:0; }

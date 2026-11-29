@@ -24,7 +24,7 @@
             {% if buyer_chat_url %}
             <div class="chat-strip">
                 <span class="chat-badge">{{ icon('chat') }}</span>
-                <span class="chat-strip-text"><span>참여자 전용 · 진행자 오픈채팅방</span><span>{{ buyer_chat_url }}</span></span>
+                <span class="chat-strip-text"><span>구매자 전용 오픈채팅방</span><span>{{ buyer_chat_url }}</span></span>
                 <a href="{{ buyer_chat_url }}" target="_blank" rel="noopener noreferrer">입장하기 ↗</a>
             </div>
             {% endif %}
@@ -114,7 +114,7 @@
             {{ qna_form(product, qna_categories if qna_categories is defined else none, qna_max if qna_max is defined else 300, is_hidden=false, show_all_link=true) }}
             <div class="news-row"><span class="status-chip off">이메일</span><a href="mailto:{{ product.email }}">{{ product.email }}</a></div>
             {% if buyer_chat_url %}
-            <div class="news-row"><span class="status-chip off">오픈채팅</span><a href="{{ buyer_chat_url }}" target="_blank" rel="noopener noreferrer">진행자 오픈채팅방 입장하기 ↗</a></div>
+            <div class="news-row"><span class="status-chip off">오픈채팅</span><a href="{{ buyer_chat_url }}" target="_blank" rel="noopener noreferrer">오픈채팅방 입장하기 ↗</a></div>
             {% endif %}
         {% endif %}
     </section>

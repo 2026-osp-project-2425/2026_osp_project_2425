@@ -674,7 +674,7 @@
                 );
                 const first = invalidItems[0];
 
-                await uiDialog(`필수 입력 항목을 확인해 주세요.\n(${first.label})`);
+                await uiDialog(`필수 입력 항목을 확인해 주십시오.`);
                 first.targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 first.focusEl.focus({ preventScroll: true });
             }

@@ -80,7 +80,7 @@ img[src=""], img:not([src]) { display: none; }
 .list-sort select { width:150px; height:40px; padding:0 14px; font-size:14px; font-weight:var(--fw-medium); cursor:pointer; }
 
 .photo-slot, .thumb, .upload-preview { background: var(--placeholder); }
-.default-img, .photo-slot, .thumb, .upload-preview { background: var(--green); color: #fff; }
+.default-img, .photo-slot, .thumb, .upload-preview { background: var(--placeholder); color: var(--muted); }
 .default-img::before, .photo-slot::before, .thumb::before, .upload-preview::before { display: none !important; }
 .upload-preview .remove-btn { position:absolute; top:4px; right:4px; background:rgba(0,0,0,0.6); color:#fff; border:0; border-radius:50%; width:22px; height:22px; cursor:pointer; font-size:12px; display:flex; align-items:center; justify-content:center; z-index:2; }
 

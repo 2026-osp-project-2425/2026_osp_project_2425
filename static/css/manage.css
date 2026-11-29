@@ -44,7 +44,7 @@
 .review-row:hover b { color:var(--green); }
 .review-row .muted { margin-left:auto; font-size:13px; }
 .notice-form { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
-.notice-form input[type=text],.notice-form #notice-title { flex:1 1 240px; height:46px; }
+.notice-form input[type=text],.notice-form #notice-title { width:100%; height:46px; }
 .notice-important { display:inline-flex; align-items:center; gap:6px; min-height:44px; font-size:14px; font-weight:600; }
 .notice-important input { width:18px; height:18px; accent-color:var(--green); }
 .notice-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; padding:12px 4px; border-top:1px solid var(--line); }
@@ -52,7 +52,7 @@
 .notice-delete { min-height:36px; padding:0 12px; background:transparent; border:1px solid var(--field-line); border-radius:10px; color:var(--muted); font-size:13px; }
 .notice-delete:hover { border-color:var(--urgent); color:var(--urgent); }
 .notice-inputs { display:flex; flex-direction:column; gap:8px; width:100%; }
-.notice-inputs textarea { height:80px; padding:10px 14px; font-size:14px; border:1px solid var(--field-line); border-radius:12px; }
+.notice-inputs textarea { min-height:180px; padding:10px 14px; font-size:14px; border:1px solid var(--field-line); border-radius:12px; resize:vertical; }
 .notice-form-foot { display:flex; justify-content:space-between; align-items:center; width:100%; margin-top:8px; }
 .notice-content { flex:1 1 240px; min-width:0; display:flex; flex-direction:column; gap:4px; }
 .notice-text { color:var(--body); font-size:14px; margin:2px 0 0; white-space:pre-wrap; }

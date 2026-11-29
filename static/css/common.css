@@ -82,13 +82,10 @@ img[src=""], img:not([src]) { display: none; }
 .photo-slot, .thumb, .upload-preview { background: var(--placeholder); }
 .default-img, .photo-slot, .thumb, .upload-preview { background: var(--placeholder); color: var(--muted); }
 .default-img::before, .photo-slot::before, .thumb::before, .upload-preview::before { display: none !important; }
-.upload-preview .remove-btn { position:absolute; top:4px; right:4px; background:rgba(0,0,0,0.6); color:#fff; border:0; border-radius:50%; width:22px; height:22px; cursor:pointer; font-size:12px; display:flex; align-items:center; justify-content:center; z-index:2; }
 
-.photo-slot { background: var(--green); color: #fff; border-radius:var(--radius-btn); width:clamp(116px,13vw,170px); aspect-ratio:1; overflow:hidden; flex-shrink:0; display:flex; align-items:center; justify-content:center; position:relative; }
-.photo-slot::before { content:""; width:36%; height:36%; border-radius:var(--radius-pill); background:var(--soft-green); opacity:.85; }
+.photo-slot { border-radius:var(--radius-btn); width:clamp(116px,13vw,170px); aspect-ratio:1; overflow:hidden; flex-shrink:0; display:flex; align-items:center; justify-content:center; position:relative; }
 .photo-slot img { position:relative; z-index:1; width:100%; height:100%; object-fit:cover; display:block; }
-.thumb { display:flex; align-items:center; justify-content:center; flex-shrink:0; width:72px; height:72px; overflow:hidden; background: var(--green); border-radius:var(--radius-input); color:#fff; font-size:13px; position:relative; }
-.thumb::before { content:""; width:32%; height:32%; border-radius:var(--radius-pill); background:var(--soft-green); opacity:.85; }
+.thumb { display:flex; align-items:center; justify-content:center; flex-shrink:0; width:72px; height:72px; overflow:hidden; border-radius:var(--radius-input); font-size:13px; position:relative; }
 .thumb img { position:relative; z-index:1; width:100%; height:100%; object-fit:cover; display:block; }
 
 .list-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:20px; }
@@ -99,26 +96,9 @@ progress::-webkit-progress-bar { background:#e5e9e6; border-radius:var(--radius-
 progress::-webkit-progress-value { background:var(--green); border-radius:var(--radius-pill); }
 progress::-moz-progress-bar { background:var(--green); border-radius:var(--radius-pill); }
 .pagination { display:flex; justify-content:center; gap:8px; margin-top:20px; }
-.pagination .pill {
-    min-width: 36px;
-    padding: 0 12px;
-    background: #fff;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    font-size: 14px;
-    font-weight: 700;
-}
-.pagination .pill.on {
-    background: var(--green);
-    border-color: var(--green);
-    color: #fff;
-}
-.pagination [aria-disabled] {
-    color: #a3aba8;
-    background: #f8f9f8;
-    border-color: var(--line);
-    pointer-events: none;
-}
+.pagination .pill { min-width: 36px; padding: 0 12px; background: #fff; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; font-weight: 700; }
+.pagination .pill.on { background: var(--green); border-color: var(--green); color: #fff; }
+.pagination [aria-disabled] { color: #a3aba8; background: #f8f9f8; border-color: var(--line); pointer-events: none;}
 .stars { color:var(--star); font-size:18px; letter-spacing:1px; white-space:nowrap; }
 .star-off { color:var(--star-off); }
 .preserve-lines { white-space:pre-wrap; }
@@ -152,21 +132,20 @@ progress::-moz-progress-bar { background:var(--green); border-radius:var(--radiu
 .password-field button { position:absolute; right:3px; top:50%; transform:translateY(-50%); color:var(--muted); }
 .upload-row { display:flex; flex-wrap:wrap; gap:12px; }
 .upload-preview, .upload-add { position:relative; display:flex; align-items:center; justify-content:center; width:120px; height:120px; overflow:hidden; border-radius:var(--radius-btn); font-size:13px; font-weight:var(--fw-regular); }
-.upload-preview { background: var(--green); color: #fff; }
-.upload-preview::before { content:""; width:36%; height:36%; border-radius:var(--radius-pill); background:var(--soft-green); opacity:.85; }
+.upload-preview[hidden], .upload-add[hidden] { display:none; }
 .upload-preview img { position:relative; z-index:1; width:100%; height:100%; object-fit:cover; display:block; }
-.upload-preview img[hidden] { display:none; }
-.upload-preview img:not([hidden])+span { display:none; }
-.upload-preview.only-selected:has(img[hidden]) { display:none; }
+.upload-preview .remove-btn { position:absolute; top:6px; right:6px; background:rgba(0,0,0,0.65); color:#fff; border:0; border-radius:50%; width:24px; height:24px; cursor:pointer; font-size:12px; display:flex; align-items:center; justify-content:center; z-index:2; }
 .upload-add { background:#fff; border:2px dashed #b9bdb9; color:#62666a; cursor:pointer; }
 .upload-add:hover { border-color:var(--green); color:var(--green); }
+.upload-add.field-invalid { border-color:var(--urgent); color:var(--urgent); }
 .upload-add input { position:absolute; inset:0; width:100%; height:100%; padding:0; opacity:0; cursor:pointer; }
 .upload-add:focus-within,.upload-control.drag-over .upload-add { outline:3px solid #72b3a0; outline-offset:2px; }
 .file-caption { margin-top:8px; color:var(--muted); font-size:12px; font-weight:var(--fw-regular); overflow-wrap:anywhere; }
-.form-submit { display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:12px; }
-.form-submit .btn { min-height:56px; }
+.form-submit { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+.form-submit .btn { min-height:56px; white-space:nowrap; }
 .form-submit .btn:not(.btn-white) { padding:12px 36px; font-size:17px; font-weight:var(--fw-title); }
-.form-submit>p { margin-right:auto; }
+.form-submit>p { flex:1 1 auto; margin:0; }
+.form-submit-actions { display:flex; flex-wrap:nowrap; align-items:center; gap:12px; margin-left:auto; }
 .centered-form { width:100%; margin-inline:auto; }
 
 /* 공통 문의 작성 폼 */
@@ -276,6 +255,8 @@ dialog p { margin:16px 0 24px; }
     .search-bar { flex:1; width:auto; }
     .white-card,.form-card { padding:20px; }
     .form-submit .btn { flex:1; }
+    .form-submit-actions { width:100%; }
+    .form-submit-actions .btn { flex:1; padding-inline:16px; }
 }
 @media(max-width:480px) { .field-grid { grid-template-columns:minmax(0,1fr); } .button-row .btn { flex-basis:100%; } .photo-slot { width:130px; } }
 @media(max-width:480px) {

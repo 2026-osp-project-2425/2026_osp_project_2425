@@ -110,7 +110,8 @@
             {% for o in options %}<div class="news-row"><span>{{ o.option }}</span><span class="news-date">{{ o.quantity }}개</span></div>
             {% else %}<p class="news-empty">옵션별 주문이 없습니다.</p>{% endfor %}
         {% else %}
-            <p class="news-lead">상품과 수령 문의는 진행자에게 연락 바랍니다.</p>
+            <p class="news-lead">상품과 수령 문의는 아래에서 남겨주세요.</p>
+            {{ qna_form(product, qna_categories if qna_categories is defined else none, qna_max if qna_max is defined else 300, is_hidden=false, show_all_link=true) }}
             <div class="news-row"><span class="status-chip off">이메일</span><a href="mailto:{{ product.email }}">{{ product.email }}</a></div>
             {% if buyer_chat_url %}
             <div class="news-row"><span class="status-chip off">오픈채팅</span><a href="{{ buyer_chat_url }}" target="_blank" rel="noopener noreferrer">진행자 오픈채팅방 입장하기 ↗</a></div>

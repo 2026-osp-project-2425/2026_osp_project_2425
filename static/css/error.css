@@ -4,7 +4,6 @@
     padding: 28px;
     background: #fff;
     border-radius: var(--radius-card);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
     color: var(--ink);
 }
 .error-modal-head {

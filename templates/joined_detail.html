@@ -56,6 +56,18 @@
         </dl>
         {% if review %}<a class="line-btn align-end" href="{{ url_for('review_detail', id=review.id) }}">☆ 내 리뷰 보기</a>
         {% elif received %}<a class="fill-btn align-end" href="{{ url_for('reg_review', product_id=product.id) }}">리뷰 작성하기</a>{% endif %}
+
+        {% if demo_mode and ((not f.closed and f.participants >= f.target) or (f.confirmed and not f.received)) %}
+        {% set demo_close = not f.closed %}
+        <div class="demo-box">
+            <span class="demo-label">DEMO</span>
+            <p>{{ '마감일을 기다리지 않고 공동구매를 바로 마감합니다.' if demo_close else '수령 예정 일시가 지난 것으로 처리합니다.' }}</p>
+            <form method="post" action="{{ url_for('demo_action', order_id=order.id, action='close' if demo_close else 'pickup') }}">
+                <button class="demo-btn" type="submit">{{ '공동구매 즉시 마감' if demo_close else '수령 일시 도래' }}</button>
+            </form>
+        </div>
+        {% endif %}
+
         {% if f.received and not received %}
         <form method="post" action="{{ url_for('confirm_receipt', order_id=order.id) }}">
             <button class="fill-btn align-end" type="submit">상품 수령 확인</button>

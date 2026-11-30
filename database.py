@@ -317,6 +317,13 @@ class DBhandler:
         self._mutate_item(product_id, lambda current: dict(current, **item))
 
     @shared_operation
+    def set_demo(self, product_id, values):
+        """시연용 데모 상태를 item/{상품명}/demo 에 기록한다."""
+        self._mutate_item(product_id, lambda current: dict(
+            current, demo=dict(current.get("demo") or {}, **values)
+        ))
+
+    @shared_operation
     def add_participants(self, product_id, quantity):
         self._mutate_item(product_id, lambda current: dict(
             current, participants=int(current.get("participants", 0)) + int(quantity)

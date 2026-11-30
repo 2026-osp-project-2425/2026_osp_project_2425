@@ -271,7 +271,7 @@
 
         draftRequest(kind).then(async (draft) => {
             if (!draft || edited || (kind === 'review' && draft.data.product_id !== productId)) return;
-            if (!(await uiDialog('임시저장된 글이 있습니다. 이어서 작성하시겠습니까?', { confirm: true }))) {
+            if (!(await uiDialog('임시저장된 글이 있습니다. 이어서 작성하시겠습니까? 취소를 누를 경우 임시저장된 글이 삭제됩니다.', { confirm: true }))) {
                 try {
                     await draftRequest(kind, 'DELETE', draft.updated_at);
                 } catch {
@@ -301,14 +301,14 @@
             try {
                 const latest = await draftRequest(kind);
                 if (latest && latest.updated_at !== saved?.updated_at
-                    && !(await uiDialog('이전에 임시 저장한 글을 덮어쓰시겠습니까?', { confirm: true }))) return;
+                    && !(await uiDialog('이전에 임시저장한 글을 덮어쓰시겠습니까?', { confirm: true }))) return;
                 const values = {};
                 fields.forEach((field) => {
                     if (field.type === 'checkbox') values[field.name] = field.checked;
                     else if (field.type !== 'radio' || field.checked) values[field.name] = field.value;
                 });
                 remember(await draftRequest(kind, 'PUT', values));
-                status.textContent = '임시 저장했습니다. 사진은 저장되지 않습니다.';
+                status.textContent = '임시저장이 완료되었습니다. 사진은 저장되지 않습니다.';
             } catch (error) {
                 status.textContent = error.message;
             } finally {
@@ -317,7 +317,7 @@
         });
     });
 
-    // 상품 등록의 사이즈·색상 입력. 숨긴 textarea에 한 줄에 하나씩 담아 보내므로 임시 저장도 그대로 된다.
+    // 상품 등록의 사이즈·색상 입력. 숨긴 textarea에 한 줄에 하나씩 담아 보내므로 임시저장도 그대로 된다.
     const COLOR_HINTS = { 블랙: '#17212c', 화이트: '#ffffff', 아이보리: '#f4f0e4', 그레이: '#9a9ea3', 차콜: '#3a3d40', 네이비: '#1f2a44', 블루: '#2b5ea7', 그린: '#2f6b4f', 레드: '#b3261e', 핑크: '#f2b8c6', 베이지: '#d9c9a8', 브라운: '#6b4a32' };
     const optionSection = document.querySelector('[data-option-section]');
     if (optionSection) {
@@ -424,7 +424,7 @@
         }, true);
     }
 
-    // 임시 저장을 불러온 뒤의 값으로 그려야 하므로 임시 저장 코드 다음에 둔다.
+    // 임시저장을 불러온 뒤의 값으로 그려야 하므로 임시저장 코드 다음에 둔다.
     document.querySelectorAll('[data-rating]').forEach((group) => {
         const inputs = [...group.querySelectorAll('input[type=radio]')];
 
@@ -743,7 +743,7 @@
         function updateCount() {
             const total = draftContainer.querySelectorAll('.order-item').length;
             count.textContent = `(${total})`;
-            empty.hidden = total > 0 && empty.textContent === '임시 저장한 글이 없습니다.';
+            empty.hidden = total > 0 && empty.textContent === '임시저장한 글이 없습니다.';
         }
     }
 

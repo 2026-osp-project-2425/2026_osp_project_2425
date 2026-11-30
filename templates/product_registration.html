@@ -141,7 +141,7 @@
     {% if product %}
     <div class="form-submit"><div class="form-submit-actions"><a class="btn btn-white" href="{{ url_for('manage', product_id=p.id) }}">취소</a><button class="btn" type="submit">수정 내용 저장하기</button></div></div>
     {% else %}
-    <div class="form-submit"><p class="muted small" data-draft-status aria-live="polite"></p><div class="form-submit-actions"><button class="btn btn-white" type="button" data-save-draft>임시 저장하기</button><button class="btn" type="submit">상품 등록하기</button></div></div>
+    <div class="form-submit"><p class="muted small" data-draft-status aria-live="polite"></p><div class="form-submit-actions"><button class="btn btn-white" type="button" data-save-draft>임시저장하기</button><button class="btn" type="submit">상품 등록하기</button></div></div>
     {% endif %}
 </form>
 {% endblock %}

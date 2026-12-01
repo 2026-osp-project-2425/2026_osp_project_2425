@@ -27,6 +27,10 @@ if not key_file.exists():
 app.secret_key = os.environ.get("OSP_SECRET_KEY") or key_file.read_text().strip()
 app.config.update(MAX_CONTENT_LENGTH=10 * 1024 * 1024, SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax")
 DB_PATH = INSTANCE / "market.sqlite3"
+
+# 발표 시연용 데모 모드 설정
+DEMO_MODE = os.environ.get("OSP_DEMO_MODE", "0") == "1"
+
 UPLOADS = ROOT / "static" / "images" / "uploads"
 UPLOADS.mkdir(parents=True, exist_ok=True)
 LABELS = {"name": "상품명", "seller_id": "판매자 ID", "price": "가격 (원)", "address": "상품 수령 주소", "status": "상품 상태", "email": "이메일", "start_date": "공동구매 시작일", "end_date": "공동구매 종료일", "pickup_datetime": "상품 수령 일시", "target_amount": "목표 금액 (원)", "target_count": "목표 개수", "manufacturer": "제작 업체", "description": "상품 상세 설명", "category": "카테고리", "chat_url": "문의용 오픈채팅 링크", "buyer_chat_url": "구매자용 오픈채팅 링크", "sizes": "사이즈", "colors": "색상", "custom_option_enabled": "추가 옵션 여부", "custom_option_name": "커스텀 옵션명", "custom_options": "커스텀 옵션"}
@@ -215,7 +219,7 @@ def shared_image(image_id):
 
 @app.context_processor
 def shared_context():
-    return dict(image_url=image_url, user=session.get("user"), cart_count=sum(int(x["quantity"]) for x in session.get("cart", [])), labels=LABELS, status_labels=STATUS_LABELS, categories=CATEGORIES, rating_labels=RATING_LABELS)
+    return dict(image_url=image_url, user=session.get("user"), cart_count=sum(int(x["quantity"]) for x in session.get("cart", [])), labels=LABELS, status_labels=STATUS_LABELS, categories=CATEGORIES, rating_labels=RATING_LABELS, demo_mode=DEMO_MODE)
 
 @app.template_filter("won")
 def won(value):
@@ -296,12 +300,19 @@ def funding(product):
     left = days_left(product)
     target = int(product.get("target_count") or 0)
     participants = product.get("participants", 0)
-    closed = left is not None and left < 0
+
+    # 데모 모드에서만 시연용 상태를 반영한다.
+    demo = (product.get("demo") or {}) if DEMO_MODE else {}
+    closed = bool(demo.get("closed")) or (left is not None and left < 0)
+
     reached = participants >= target
     pickup = parse_pickup(product.get("pickup_datetime"))
+    pickup_passed = bool(demo.get("pickup_passed")) or pickup is None or pickup <= datetime.now(KST).replace(tzinfo=None)
+
     return dict(
         left=left,
         closed=closed,
+        demo=bool(demo),
         target=target,
         participants=participants,
         progress=min(100, participants * 100 // target) if target else 0,
@@ -309,7 +320,7 @@ def funding(product):
         confirmed=closed and reached,
         cancelled=closed and not reached,
         # 수령 일시가 없으면 공동구매 확정과 동시에 수령한 것으로 본다.
-        received=closed and reached and (pickup is None or pickup <= datetime.now(KST).replace(tzinfo=None)),
+        received=closed and reached and pickup_passed,
         pickup=f"{pickup:%Y.%m.%d}" if pickup else "",
     )
 
@@ -327,11 +338,19 @@ def stages(product, last_step, finished=False, received=None):
     pickup = parse_pickup(product.get("pickup_datetime"))
     received = state["received"] if received is None else received
     planned = "" if state["closed"] else " 예정"
+
+    # 데모 모드에서 앞당긴 일정을 진행 일정에 반영한다.
+    demo = (product.get("demo") or {}) if DEMO_MODE else {}
+    demo_closed = parse_datetime((demo.get("closed_at") or "")[:10], "%Y-%m-%d")
+    demo_pickup = parse_datetime((demo.get("pickup_at") or "")[:10], "%Y-%m-%d")
+    confirmed_on = demo_closed or (end + timedelta(days=1) if end else None)
+    pickup_on = demo_pickup or pickup
+
     steps = [
         ("상품 등록", f"{start:%m.%d}" if start else ""),
-        ("모집 진행", f"{start:%m.%d}~{end:%m.%d}" if start and end else (f"~{end:%m.%d}" if end else "")),
-        ("구매 확정", f"{end + timedelta(days=1):%m.%d}{planned}" if end else ""),
-        ("수령", f"{pickup:%m.%d}{'' if received else ' 예정'}" if pickup else "일정 미정"),
+        ("모집 진행", f"{start:%m.%d}~{(demo_closed or end):%m.%d}" if start and (demo_closed or end) else (f"~{end:%m.%d}" if end else "")),
+        ("구매 확정", f"{confirmed_on:%m.%d}{planned}" if confirmed_on else ""),
+        ("수령", f"{pickup_on:%m.%d}{'' if received else ' 예정'}" if pickup_on else "일정 미정"),
         last_step,
     ]
     current = 1 if not state["closed"] else 3 if not received else 5 if finished else 4
@@ -1027,6 +1046,61 @@ def confirm_receipt(order_id):
     flash("상품 수령을 확인했습니다.", "success")
     return redirect(url_for("joined_detail", order_id=order_id))
 
+@app.post("/demo/<order_id>/<action>")
+def demo_action(order_id, action):
+    """시연용: 실제 시간이 지나지 않아도 공동구매 마감·수령 일시 도래를 처리한다."""
+
+    if not DEMO_MODE or action not in ("close", "pickup"):
+        abort(404)
+
+    if not session.get("user"):
+        return redirect(url_for(
+            "login",
+            next=url_for("joined_detail", order_id=order_id)
+        ))
+
+    order = my_order(order_id)
+    product = product_by_id(order["product_id"])
+    now = datetime.now(KST).isoformat(timespec="minutes")
+    state = funding(product)
+
+    if action == "close":
+        if state["closed"] or state["participants"] < state["target"]:
+            abort(
+                403,
+                description="목표 수량을 달성한 진행 중 공동구매만 즉시 마감할 수 있습니다."
+            )
+
+        values = dict(closed=True, closed_at=now)
+        message = "[데모] 공동구매를 즉시 마감했습니다."
+
+    else:
+        if not state["confirmed"] or state["received"]:
+            abort(
+                403,
+                description="구매가 확정되고 수령 예정 일시가 지나지 않은 공동구매만 처리할 수 있습니다."
+            )
+
+        values = dict(
+            closed=True,
+            pickup_passed=True,
+            pickup_at=now
+        )
+        message = "[데모] 수령 예정 일시가 지난 것으로 처리했습니다."
+
+    try:
+        DB.set_demo(product["id"], values)
+
+    except SharedStoreError:
+        app.logger.exception("Firebase demo update failed")
+        return page(
+            "error.html",
+            "저장 실패",
+            message="Firebase 연결을 확인하고 다시 시도해 주십시오."
+        ), 503
+
+    flash(message, "success")
+    return redirect(url_for("joined_detail", order_id=order_id))
 
 @app.route("/joined/<order_id>")
 def joined_detail(order_id):

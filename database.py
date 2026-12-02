@@ -10,6 +10,7 @@ import firebase_admin
 from firebase_admin import credentials, db
 
 DATABASE_URL = os.environ.get("OSP_DATABASE_URL", "https://ewhamarket-2425-default-rtdb.asia-southeast1.firebasedatabase.app/")
+DEMO_MODE = os.environ.get("OSP_DEMO_MODE", "0") == "1"
 ROOT = Path(__file__).resolve().parent
 MAX_IMAGE_BYTES = 5 * 1024 * 1024
 IMAGE_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp"}
@@ -271,7 +272,6 @@ class DBhandler:
     @shared_operation
     def insert_item(self, data, img_path=None):
         item = self.item_payload(data, img_path)
-        # UUID is global across computers; the name remains the Firebase key.
         product_id = "p_" + uuid4().hex
         item["product_id"] = product_id
         item.setdefault("created_at", datetime.now(timezone.utc).isoformat())
@@ -282,7 +282,11 @@ class DBhandler:
                 raise DuplicateItemError("이미 등록된 상품명입니다. 다른 상품명을 입력해 주십시오.")
             return item
 
-        self.ref("item").child(item["name"]).transaction(create)
+        db_key = item["name"]
+        if DEMO_MODE and self.ref("item").child(db_key).get() is not None:
+            db_key = f"{item['name']}_{product_id[-6:]}"
+
+        self.ref("item").child(db_key).transaction(create)
         return product_id
 
     def _mutate_item(self, product_id, transform):

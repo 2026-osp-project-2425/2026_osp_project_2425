@@ -266,6 +266,8 @@ def chat_links(product):
         # Links saved before the split were intended for participants.
         inquiry = ""
         buyer = product.get("buyer_chat_url") or product.get("chat_url", "")
+    if DEMO_MODE:
+        return (inquiry or "", buyer or "")
     return tuple(link if re.fullmatch(CHAT_PATTERN, link or "") else "" for link in (inquiry, buyer))
 
 
@@ -531,7 +533,7 @@ def validate_product(data, existing=None):
         if field not in data:
             continue
         data[field] = data[field].strip()
-        if data[field] and not re.fullmatch(CHAT_PATTERN, data[field]):
+        if not DEMO_MODE and data[field] and not re.fullmatch(CHAT_PATTERN, data[field]):
             raise ValueError("오픈채팅 링크는 https://open.kakao.com/ 으로 시작하는 주소로 입력해 주십시오.")
     if data.get("target_count") and (not data["target_count"].isdigit() or int(data["target_count"]) < 1):
         raise ValueError(f"{LABELS['target_count']}를 확인해 주십시오.")

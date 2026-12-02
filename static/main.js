@@ -580,9 +580,12 @@
                 priceHidden.value = nums;
                 priceDisplay.value = nums ? Number(nums).toLocaleString('ko-KR') : '';
             };
-            formatPrice(priceHidden.value);
+            formatPrice(priceHidden.value || priceDisplay.value);
             productForm.addEventListener('draft-restored', () => formatPrice(priceHidden.value));
+            window.addEventListener('pageshow', () => formatPrice(priceDisplay.value));
             priceDisplay.addEventListener('input', (e) => formatPrice(e.target.value));
+            priceDisplay.addEventListener('change', (e) => formatPrice(e.target.value));
+            productForm.addEventListener('submit', () => formatPrice(priceDisplay.value), true);
         }
 
         const pickupDate = document.getElementById('pickup_date');
